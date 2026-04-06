@@ -1,0 +1,153 @@
+import net.fabricmc.loom.task.RemapJarTask
+
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+    id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+}
+
+processResources {
+    inputs.property "version", project.version
+
+    filesMatching("fabric.mod.json") {
+        expand "version": inputs.properties.version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 21
+}
+
+java {
+    withSourcesJar()
+
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+def treeDevJar = tasks.register("treeDevJar", Jar) {
+    group = "build"
+    description = "Build tree component dev jar"
+    archiveClassifier = "tree-dev"
+    from(sourceSets.main.output.classesDirs) {
+        include "com/liuwy/treecapitator/ModShared.class"
+        include "com/liuwy/treecapitator/config/**"
+        include "com/liuwy/treecapitator/feature/TreeCapitatorFeature*.class"
+        include "com/liuwy/treecapitator/feature/TreeOnlyMod*.class"
+        include "com/liuwy/treecapitator/event/TreeCapitatorHandler*.class"
+        include "com/liuwy/treecapitator/logic/TreeScanner*.class"
+        include "com/liuwy/treecapitator/logic/SaplingMapper*.class"
+    }
+    from("src/main/resources") {
+        include "fabric.mod.tree.json"
+        expand "version": project.version
+        rename { "fabric.mod.json" }
+    }
+}
+
+def farmingDevJar = tasks.register("farmingDevJar", Jar) {
+    group = "build"
+    description = "Build farming component dev jar"
+    archiveClassifier = "farming-dev"
+    from(sourceSets.main.output.classesDirs) {
+        include "com/liuwy/treecapitator/ModShared.class"
+        include "com/liuwy/treecapitator/config/**"
+        include "com/liuwy/treecapitator/feature/MassFarmingFeature*.class"
+        include "com/liuwy/treecapitator/feature/FarmingOnlyMod*.class"
+        include "com/liuwy/treecapitator/event/MassFarmingHandler*.class"
+        include "com/liuwy/treecapitator/logic/CropMapper*.class"
+    }
+    from("src/main/resources") {
+        include "fabric.mod.farming.json"
+        expand "version": project.version
+        rename { "fabric.mod.json" }
+    }
+}
+
+def disassemblyDevJar = tasks.register("disassemblyDevJar", Jar) {
+    group = "build"
+    description = "Build disassembly component dev jar"
+    archiveClassifier = "disassembly-dev"
+    from(sourceSets.main.output.classesDirs) {
+        include "com/liuwy/treecapitator/ModShared.class"
+        include "com/liuwy/treecapitator/config/**"
+        include "com/liuwy/treecapitator/feature/DisassemblyFeature*.class"
+        include "com/liuwy/treecapitator/feature/DisassemblyOnlyMod*.class"
+        include "com/liuwy/treecapitator/feature/client/DisassemblyClientFeature*.class"
+        include "com/liuwy/treecapitator/feature/client/DisassemblyOnlyClientMod*.class"
+        include "com/liuwy/treecapitator/client/DisassemblyScreen*.class"
+        include "com/liuwy/treecapitator/block/DisassemblyTableBlock*.class"
+        include "com/liuwy/treecapitator/disassembly/**"
+        include "com/liuwy/treecapitator/registry/ModBlocks*.class"
+        include "com/liuwy/treecapitator/registry/ModMenuTypes*.class"
+    }
+    from("src/main/resources") {
+        include "fabric.mod.disassembly.json"
+        expand "version": project.version
+        rename { "fabric.mod.json" }
+    }
+    from("src/main/resources") {
+        include "assets/treecapitator/**"
+        include "data/treecapitator/**"
+    }
+}
+
+def remapTreeJar = tasks.register("remapTreeJar", RemapJarTask) {
+    group = "fabric"
+    description = "Remap tree component jar for runtime"
+    dependsOn treeDevJar
+    inputFile = treeDevJar.get().archiveFile
+    archiveClassifier = "tree"
+    addNestedDependencies = true
+}
+
+def remapFarmingJar = tasks.register("remapFarmingJar", RemapJarTask) {
+    group = "fabric"
+    description = "Remap farming component jar for runtime"
+    dependsOn farmingDevJar
+    inputFile = farmingDevJar.get().archiveFile
+    archiveClassifier = "farming"
+    addNestedDependencies = true
+}
+
+def remapDisassemblyJar = tasks.register("remapDisassemblyJar", RemapJarTask) {
+    group = "fabric"
+    description = "Remap disassembly component jar for runtime"
+    dependsOn disassemblyDevJar
+    inputFile = disassemblyDevJar.get().archiveFile
+    archiveClassifier = "disassembly"
+    addNestedDependencies = true
+}
+
+tasks.named("build") {
+    dependsOn(remapTreeJar, remapFarmingJar, remapDisassemblyJar)
+}
+
+publishing {
+    publications {
+        create("mavenJava", MavenPublication) {
+            artifactId = project.archives_base_name
+            from components.java
+        }
+    }
+
+    repositories {
+    }
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "treecapitator_tree",
+  "version": "${version}",
+  "name": "Super611 + 一键砍树",
+  "description": "One-click tree felling component.",
+  "authors": [
+    "Cursor"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.liuwy.treecapitator.feature.TreeOnlyMod"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.2",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

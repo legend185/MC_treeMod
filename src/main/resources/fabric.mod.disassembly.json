@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "treecapitator_disassembly",
+  "version": "${version}",
+  "name": "Super611 + 拆解台",
+  "description": "Disassembly table component.",
+  "authors": [
+    "Cursor"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.liuwy.treecapitator.feature.DisassemblyOnlyMod"
+    ],
+    "client": [
+      "com.liuwy.treecapitator.feature.client.DisassemblyOnlyClientMod"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.2",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

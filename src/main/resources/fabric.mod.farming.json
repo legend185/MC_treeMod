@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "treecapitator_farming",
+  "version": "${version}",
+  "name": "Super611 + 批量种植",
+  "description": "Batch planting component.",
+  "authors": [
+    "Cursor"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.liuwy.treecapitator.feature.FarmingOnlyMod"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.2",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

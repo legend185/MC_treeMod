@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "treecapitator",
+  "version": "${version}",
+  "name": "Super611 + 全功能",
+  "description": "Break whole trees at once with an axe.",
+  "authors": [
+    "Cursor"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.liuwy.treecapitator.TreeCapitatorMod"
+    ],
+    "client": [
+      "com.liuwy.treecapitator.client.TreeCapitatorClient"
+    ]
+  },
+  "mixins": [
+    "treecapitator.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.18.2",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
